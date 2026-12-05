@@ -2007,7 +2007,7 @@ function jajan(){const{c,o,p,F,v}=cx(),mine=o===ME,TC=8.9,x=p.x,z=p.z,RZ=285;
     if(t>2.4&&t-dt<=2.4){caption('');if(mine)filt('')}},
     ()=>{big.kill();cr.kill();caption('');if(mine){filt('');camReset();fogK(1)}})})}
 
-// 8 · Молот Глейпнир — под дорожку gleipnir.mp3 (12.6 с). Молот медленно падает, удар усиленной Королевской волей,
+// 8 · Молот Глейпнир — под дорожку gleipnir.mp3 (12.6 с). Вспышка-звезда в небе, молот летит метеоритом под углом в огненной оболочке и врезается в землю, удар усиленной Королевской волей,
 //     потом, пока играет дорожка, из героя во все стороны бьют чёрно-красные молнии воли: всем в зоне −1.5% здоровья каждую секунду, герой полностью чёрный.
 //     На пиках музыки (6.4 и 10.7 с) — мощные выбросы воли.
 function blacken(o){const m=MO(o),saved=[];if(!m||!m.g)return()=>{};
@@ -2019,25 +2019,76 @@ function hakiWave(X,Z,R,H,life){const G=new T3.Group(),gl=new T3.Mesh(WALL,gm(0x
  fxo(G,life,k=>{const r=2+R*(1-Math.pow(1-k,2)),h=H*(1-k)*Math.min(1,k*6);G.scale.set(r,Math.max(.01,h),r);gl.material.opacity=.7*(1-k);cr.material.opacity=.85*(1-k);
   for(let n=0;n<K(14);n++){const a=rnd()*PI*2;emit(X+Math.cos(a)*r,1+rnd()*h,Z+Math.sin(a)*r,Math.cos(a)*30,6+rnd()*14,Math.sin(a)*30,.6,n%3?0xff1030:0x1a0004,1.6,-20)}})}
 const GLP_SND=mkSnd('gleipnir.mp3',1);
-function gleip(){const{c,o,p,F,v}=cx(),x=CL(p.x+F.x*22),z=CL(p.z+F.z*22),H=new T3.Group(),TF=.95,DS=12.6,HR=85;heavy(CS());
+function gleip(){const{c,o,p,F,v}=cx(),x=CL(p.x+F.x*22),z=CL(p.z+F.z*22),H=new T3.Group(),DS=12.6,HR=85;heavy(CS());
+ // прилёт метеоритом: 0…TS — вспышка-звезда высоко в небе впереди, TS…TF — молот летит под углом в огненной оболочке, TF — удар.
+ // Раскол (2.8 с) и воля из героя (HS = 2.95 с) — в прежние моменты дорожки.
+ const TS=.42,TF=.95,HS=2.95,RX=F.z,RZ=-F.x,SX=x+F.x*50+RX*16,SY=52,SZ=z+F.z*50+RZ*16,EY=4.5;
+ const DV=new V3(x-SX,EY-SY,z-SZ),FL=DV.length(),DN=DV.clone().normalize(),UPV=new V3(0,1,0),QA=new T3.Quaternion().setFromUnitVectors(UPV,DN.clone().negate());
  if(vis(o))GLP_SND(Math.max(.25,v));
+ // камера своего героя: на время прилёта чуть отъезжает и смотрит выше, чтобы было видно звезду и полёт; потом плавно возвращается (без тряски)
+ if(o===ME){const p0=pitch;let ct=0;pitch=.1;try{BLK.CAM.z=5.6;BLK.CAM.y=24}catch(e){}fogK();                 // сразу далеко — звезду и полёт видно с первого кадра
+  fx.push(dt=>{ct+=dt;if(ct<TF+.9){pitch=.1;camTo(5.6,24,dt*6);fogK();return true}
+  if(ct<HS+.4){pitch+=(p0-pitch)*Math.min(1,dt*3);camTo(1,0,dt*1.6);fogK();return true}pitch=p0;camReset();fogK(1);return false})}
  const hm=sm(0x1c0608,1,0x2a0004),hd=new T3.Mesh(shg(new T3.BoxGeometry(10,7,14)),hm),hl=new T3.Mesh(shg(new T3.CylinderGeometry(.9,1.1,18,10)),sm(0x141010,1));hl.position.y=12.5;
  const eg=new T3.LineSegments(new T3.EdgesGeometry(new T3.BoxGeometry(10.2,7.2,14.2)),new T3.LineBasicMaterial({color:0xff1030,transparent:true,blending:AB,depthWrite:false}));
- const gw=new T3.Mesh(shg(new T3.BoxGeometry(11,8,15)),gm(0xff0022,.1));H.add(hd,hl,eg,gw);H.position.set(x,72,z);H.rotation.y=Math.atan2(F.x,F.z);
- FX3.seal(x,.15,z,24,0xff2040,TF+1.6,0,3);
- let hit=0,bt=0,shat=0;
- fxo(H,TF+2,(k,dt,t)=>{if(t<TF){const s=t/TF;H.position.y=72-68.5*s*s;H.rotation.z=Math.sin(t*3)*.05;if(rnd()<.7)hbolt(new V3(x+(rnd()-.5)*10,H.position.y+4,z+(rnd()-.5)*10),new V3(x+(rnd()-.5)*16,H.position.y+20,z+(rnd()-.5)*16),0xff1030,.3,.1,{n:6})}
-  else{H.position.y=3.5;H.rotation.z=0;if(!hit){hit=1;impact()}if(t>TF+1.85){if(!shat){shat=1;shatter()}hm.opacity=0;hl.material.opacity=0;eg.material.opacity=0;gw.material.opacity=0}
-   if(t<TF+1.8&&(bt+=dt)>.06){bt=0;const n=K(14);for(let i=0;i<n;i++){const a=rnd()*PI*2,r=20+rnd()*80;
-     hbolt(new V3(x+Math.cos(a)*4,.6,z+Math.sin(a)*4),new V3(x+Math.cos(a)*r,.5,z+Math.sin(a)*r),0xff1030,.95,.2,{gr:1,n:14,br:5,j:4});
-     if(i<5)hbolt(new V3(x+(rnd()-.5)*10,8+rnd()*8,z+(rnd()-.5)*10),new V3(x+Math.cos(a)*r*.7,6+rnd()*30,z+Math.sin(a)*r*.7),0xff2040,.75,.18,{n:11,br:3,j:4});
-     if(i<2){const sx=x+Math.cos(a)*r*.8,sz=z+Math.sin(a)*r*.8;hbolt(new V3(sx+(rnd()-.5)*20,70,sz+(rnd()-.5)*20),new V3(sx,.5,sz),0xff3050,1.2,.22,{n:14,br:4,j:5});FX3.star(sx,1,sz,0xff1030,10,.2)}}}}});
+ const gw=new T3.Mesh(shg(new T3.BoxGeometry(11,8,15)),gm(0xff0022,.1));H.add(hd,hl,eg,gw);
+ // оболочка сжатого воздуха: раскалённый конус-«нос» перед бойком, плазменное свечение и длинный хвост
+ const CONE=new T3.ConeGeometry(1,1,28,1,true).translate(0,-.5,0);      // вершина вверх (0), раструб вниз (-1)
+ const bow=new T3.Mesh(CONE,gm(0xffd090,.55)),bow2=new T3.Mesh(CONE,gm(0xff4010,.4)),pl=new T3.Mesh(SPH,gm(0xff6a20,.35)),core=new T3.Mesh(SPH,gm(0xfff2d0,.5));
+ bow.rotation.x=bow2.rotation.x=PI;bow.position.y=bow2.position.y=-9;bow.scale.set(9,16,9);bow2.scale.set(12,24,12);    // носом по ходу полёта (вниз по оси молота)
+ pl.scale.set(6,4.5,8);core.scale.set(5.6,4,7.6);H.add(bow,bow2,pl,core);   // pl/core — лишь жар у бойка, молот виден целиком
+ const TRG=new T3.CylinderGeometry(1,.15,1,16,1,true).translate(0,.5,0),tr=new T3.Mesh(TRG,gm(0xff5a18,.5)),tr2=new T3.Mesh(TRG,gm(0xfff0c0,.55)),tr3=new T3.Mesh(TRG,dk(0x1a0c08,.45));
+ const TG=new T3.Group();TG.add(tr,tr2,tr3);
+ const aim=new T3.Mesh(RNG,gm(0xff3020,.0));aim.rotation.x=-PI/2;aim.position.set(x,.3,z);S.add(aim);
+ FX3.seal(x,.15,z,24,0xff2040,TF+1.2,0,3);
+ // вспышка звезды в небе
+ {FX3.star(SX,SY,SZ,0xffffff,60,TS+.2);FX3.star(SX,SY,SZ,0xffffff,30,TS+.1);FX3.star(SX,SY,SZ,0xff3040,110,TS+.45);lite(SX,SY,SZ,0xff8060,6);if(o===ME)flash(.25);
+  const fl=new T3.Mesh(RNG,gm(0xffffff,.9));fl.position.set(SX,SY,SZ);fxo(fl,TS+.2,k=>{fl.lookAt(C.position);fl.scale.setScalar(4+k*60);fl.material.opacity=.9*(1-k)});
+  for(let n=0;n<4;n++){const ray=new T3.Mesh(shg(new T3.PlaneGeometry(1,1)),gm(n&1?0xff4060:0xffffff,.8));ray.position.set(SX,SY,SZ);
+   fxo(ray,TS+.1,k=>{ray.lookAt(C.position);ray.rotateZ(n*PI/4+k*.6);const s=Math.sin(Math.min(1,k*1.6)*PI);ray.scale.set(160*s,2.4*s+.3,1);ray.material.opacity=.8*s})}}
+ let hit=0,bt=0,shat=0,et=0,mt=0,rgc=0;const P0=new V3(),VEL=DN.clone();
+ S.add(TG);TG.visible=false;
+ fxo(H,HS,(k,dt,t)=>{
+  if(t<TS){H.visible=false;aim.material.opacity=.5*t/TS;aim.scale.setScalar(6+20*t/TS);return}
+  if(t<TF){H.visible=true;TG.visible=true;const s=(t-TS)/(TF-TS),e=Math.pow(s,1.7);              // разгон
+   P0.set(SX+DV.x*e,SY+DV.y*e,SZ+DV.z*e);H.position.copy(P0);
+   H.quaternion.copy(QA);H.rotateY(t*5);                                                          // боёк вперёд, молот проворачивается вокруг оси
+   const fl=1+Math.sin(t*60)*.08;bow.scale.set(9*fl,(14+10*s)*fl,9*fl);bow2.scale.set(12*fl,(20+18*s),12*fl);bow.material.opacity=.14+.22*s;bow2.material.opacity=.08+.14*s;
+   pl.material.opacity=.05+.08*s;core.material.opacity=.06+.1*s;
+   hm.color.setHex(0x2a1410);hm.emissive.setRGB(.35+.3*s,.07+.08*s,0);eg.material.color.setRGB(1,.75+.25*s,.35+.4*s);hl.material.emissive.setRGB(.3*s,.07*s,0);gw.material.color.setRGB(1,.42,.1);gw.material.opacity=.05+.06*s;   // раскалённый металл
+   const L=Math.min(FL*e+4,25+90*s);TG.position.set(P0.x-DN.x*20,P0.y-DN.y*20,P0.z-DN.z*20);TG.quaternion.copy(QA);tr.scale.set(9,L,9);tr2.scale.set(4,L*.8,4);tr3.scale.set(13,L*1.15,13);
+   tr.material.opacity=.55*s+.15;tr2.material.opacity=.4*s+.08;tr3.material.opacity=.18*s;
+   aim.material.opacity=.5+.4*s;aim.scale.setScalar(26-14*s);lite(P0.x,P0.y,P0.z,0xff5020,2+2*s);
+   if((et+=dt)>.016){et=0;const sp=FL/(TF-TS)*1.7*Math.pow(s,.7);                              // искры и пламя срываются с оболочки назад
+    for(let n=0;n<K(10);n++){const a=rnd()*PI*2,r=4+rnd()*6,ox=Math.cos(a)*r,oz=Math.sin(a)*r;
+     emit(P0.x+ox*RX,P0.y+oz,P0.z+ox*RZ,-VEL.x*sp*(.15+rnd()*.25)+(rnd()-.5)*8,-VEL.y*sp*(.15+rnd()*.25)+(rnd()-.5)*8,-VEL.z*sp*(.15+rnd()*.25)+(rnd()-.5)*8,.35+rnd()*.35,n%3==0?0xffffff:n%3==1?0xffa040:0xff2a10,1.6+rnd()*1.4,0)}
+    for(let n=0;n<K(4);n++){const a=rnd()*PI*2;emit(P0.x+Math.cos(a)*8*RX,P0.y+Math.sin(a)*8,P0.z+Math.cos(a)*8*RZ,-VEL.x*sp*.9,-VEL.y*sp*.9,-VEL.z*sp*.9,.12,0xfff4e0,.9,0)}   // струи рассечённого воздуха
+    if(rnd()<.6)if(rnd()<.5)UFX.puff(P0.x-VEL.x*40,P0.y-VEL.y*40,P0.z-VEL.z*40,(rnd()-.5)*4,2+rnd()*3,(rnd()-.5)*4,6+rnd()*4,1.4,0x3a2420,5,.4,.35);                              // дымный след
+    if(rnd()<.35)hbolt(P0.clone(),new V3(P0.x-VEL.x*30+(rnd()-.5)*14,P0.y-VEL.y*30+(rnd()-.5)*14,P0.z-VEL.z*30+(rnd()-.5)*14),0xff1030,.4,.1,{n:6})}
+   if((mt+=dt)>.055){mt=0;const rg=new T3.Mesh(RNG,gm(rgc++&1?0xffe0b0:0xff7a30,.7)),q0=P0.clone().addScaledVector(DN,7);rg.position.copy(q0);rg.lookAt(q0.x+DN.x,q0.y+DN.y,q0.z+DN.z);
+    fxo(rg,.3,k=>{rg.scale.setScalar(7+k*16);rg.position.copy(q0).addScaledVector(DN,-k*26);rg.material.opacity=.7*(1-k)*(.4+.6*s)})}
+   if(s>.8&&rnd()<.6){const a=rnd()*PI*2,r=6+rnd()*18;UFX.puff(x+Math.cos(a)*r,1,z+Math.sin(a)*r,Math.cos(a)*14,2,Math.sin(a)*14,5,.8,0x5a4a40,5,.3,.4)}   // ударная волна воздуха прижимает пыль ещё до удара
+   return}
+  // удар: молот вбит в землю под углом полёта
+  H.position.set(x+DN.x*2,EY-2,z+DN.z*2);H.quaternion.copy(QA);bow.visible=bow2.visible=pl.visible=false;core.material.opacity=Math.max(0,.15-(t-TF)*.3);{const q=Math.max(0,1-(t-TF)*.8);hm.emissive.setRGB(.16+.4*q,.02+.1*q,0);gw.material.color.setHex(0xff0022)}
+  if(!hit){hit=1;TG.visible=false;S.remove(aim);impact()}
+  if(t>2.8){if(!shat){shat=1;shatter()}hm.opacity=0;hl.material.opacity=0;eg.material.opacity=0;gw.material.opacity=0;core.visible=false}
+  if(t<2.75&&(bt+=dt)>.06){bt=0;const n=K(14);for(let i=0;i<n;i++){const a=rnd()*PI*2,r=20+rnd()*80;
+    hbolt(new V3(x+Math.cos(a)*4,.6,z+Math.sin(a)*4),new V3(x+Math.cos(a)*r,.5,z+Math.sin(a)*r),0xff1030,.95,.2,{gr:1,n:14,br:5,j:4});
+    if(i<5)hbolt(new V3(x+(rnd()-.5)*10,8+rnd()*8,z+(rnd()-.5)*10),new V3(x+Math.cos(a)*r*.7,6+rnd()*30,z+Math.sin(a)*r*.7),0xff2040,.75,.18,{n:11,br:3,j:4});
+    if(i<2){const sx=x+Math.cos(a)*r*.8,sz=z+Math.sin(a)*r*.8;hbolt(new V3(sx+(rnd()-.5)*20,70,sz+(rnd()-.5)*20),new V3(sx,.5,sz),0xff3050,1.2,.22,{n:14,br:4,j:5});FX3.star(sx,1,sz,0xff1030,10,.2)}}}});
+ later(HS+.1,()=>{S.remove(TG);S.remove(aim);TRG.dispose();[tr,tr2,tr3,aim].forEach(m=>m.material.dispose())});
  function shatter(){FX3.star(x,8,z,0xffffff,30,.3);FX3.star(x,8,z,0xff1030,55,.5);flash(.3);sBoomB(.9*v);
   UFX.burst(x,z,40,40,30,1.2,2.4,0x2a0408);for(let n=0;n<40;n++){const a=rnd()*PI*2,e=rnd()*PI*.5,sp=30+rnd()*40;emit(x,6+rnd()*6,z,Math.cos(a)*Math.cos(e)*sp,Math.sin(e)*sp,Math.sin(a)*Math.cos(e)*sp,.6,n&1?0xff1030:0x1a0004,1.8,-20)}
   const hx=o.g.position.x,hz=o.g.position.z,dx=hx-x,dz=hz-z,L=Math.hypot(dx,dz)||1,an=Math.atan2(dx,dz),fis=UFX.cracks((x+hx)/2,(z+hz)/2,0,0xff1030,{line:1,L:L+8,w:10,ang:an-Math.PI/2,dark:0x0a0002});
   UFX.run(3.2,t=>fis.set(Math.min(1,t*6),Math.max(.3,1.8-t*.5),t<2.4?1:Math.max(0,1-(t-2.4)/.8)),()=>fis.kill());
   for(let n=0;n<10;n++){const u=n/9;later(u*.15,()=>{const px=x+dx*u,pz=z+dz*u;FX3.star(px,1,pz,0xff1030,6,.2);UFX.rock(px,.5,pz,(rnd()-.5)*6,8+rnd()*8,(rnd()-.5)*6,.4+rnd()*.5,1.4,0x2a0408)})}}
- function impact(){FX3.star(x,4,z,0xffffff,40,.45);FX3.star(x,4,z,0xff1030,80,.9);FX3.gflash(x,z,80,0xff0020,1.1);flash(.5);lite(x,6,z,0xff0022,4);
+ function impact(){FX3.star(x,4,z,0xffffff,40,.45);
+  for(let n=0;n<K(70);n++){const a=(rnd()-.5)*1.6,ca=Math.cos(a),sa=Math.sin(a),dx=DN.x*ca-DN.z*sa,dz=DN.z*ca+DN.x*sa,sp=40+rnd()*70;   // выброс грунта и огня по ходу удара
+   emit(x,2+rnd()*3,z,dx*sp,12+rnd()*30,dz*sp,.5+rnd()*.5,n%3==0?0xffffff:n%3==1?0xff6020:0x3a2010,1.8+rnd()*1.5,-30)}
+  for(let n=0;n<K(16);n++){const a=(rnd()-.5)*1.4,dx=DN.x*Math.cos(a)-DN.z*Math.sin(a),dz=DN.z*Math.cos(a)+DN.x*Math.sin(a);UFX.rock(x+dx*6,1,z+dz*6,dx*(20+rnd()*30),14+rnd()*20,dz*(20+rnd()*30),.6+rnd()*1.2,1.6,0x2a0408)}
+  {const cn=new T3.Mesh(CONE,gm(0xffb070,.7));cn.position.set(x,2,z);cn.scale.set(2,2,2);fxo(cn,.45,k=>{cn.scale.set(4+k*70,2+k*10,4+k*70);cn.material.opacity=.7*(1-k)})}   // кольцо сжатого воздуха от удара
+FX3.star(x,4,z,0xff1030,80,.9);FX3.gflash(x,z,80,0xff0020,1.1);flash(.5);lite(x,6,z,0xff0022,4);
   const cl=new T3.Mesh(RNG,gm(0xffffff,.95));cl.position.set(x,6,z);cl.lookAt(x+F.x,6,z+F.z);fxo(cl,.35,k=>{cl.scale.setScalar(3+k*40);cl.material.opacity=.95*(1-k)});
   orb(x,0,z,0xff1030,4,80,1.1);orb(x,0,z,0x400008,2,56,1.4,.05);orb(x,3,z,0xffffff,2,30,.35);
   const w=new T3.Mesh(RNG,gm(0xff1030,.95)),w2=new T3.Mesh(RNG,dk(0x0a0000,.8));w.rotation.x=w2.rotation.x=-PI/2;w.position.set(x,1.2,z);w2.position.set(x,1.1,z);
@@ -2052,13 +2103,13 @@ function gleip(){const{c,o,p,F,v}=cx(),x=CL(p.x+F.x*22),z=CL(p.z+F.z*22),H=new T
  const burstW=(R,n)=>{const X=g.position.x,Z=g.position.z;flash(.35);FX3.star(X,4,Z,0xff1030,R*.6,.6);
   hakiWave(X,Z,R*.7,18,1.1);later(.25,()=>hakiWave(X,Z,R,26,1.4));for(let i=0;i<K(n);i++){const a=i/n*PI*2;hbolt(new V3(X,4,Z),new V3(X+Math.cos(a)*(R*.6+rnd()*R*.4),.5,Z+Math.sin(a)*(R*.6+rnd()*R*.4)),0xff1030,1.3,.35,{gr:1,n:16,br:5,j:5})}
   areaK(c,X,Z,R,.3,{st:1});push(c,X,Z,R,1.4,55)};
- later(TF+2,()=>{S.add(ring);const unB=blacken(o);
+ later(HS,()=>{S.add(ring);const unB=blacken(o);
   {const X=g.position.x,Z=g.position.z;flash(.6);sBoomB(1.4*v);later(.07,()=>sBoomB(1.1*v));FX3.star(X,4,Z,0xffffff,60,.4);FX3.star(X,4,Z,0xff1030,110,.8);FX3.gflash(X,Z,90,0xff0020,.9);
    const cl=new T3.Mesh(RNG,gm(0xffffff,.95));cl.position.set(X,4,Z);cl.rotation.x=-PI/2;fxo(cl,.4,k=>{cl.scale.setScalar(3+k*70);cl.material.opacity=.95*(1-k)});
    const cl2=new T3.Mesh(RNG,gm(0xff1030,.9));cl2.position.set(X,4,Z);cl2.lookAt(X+F.x,4,Z+F.z);fxo(cl2,.35,k=>{cl2.scale.setScalar(2+k*40);cl2.material.opacity=.9*(1-k)});
    hakiWave(X,Z,HR*1.3,30,1.2);for(let n=0;n<K(20);n++){const a=n/20*PI*2;hbolt(new V3(X,4,Z),new V3(X+Math.cos(a)*(40+rnd()*50),.5,Z+Math.sin(a)*(40+rnd()*50)),0xff1030,1.2,.3,{gr:1,n:14,br:4,j:5})}
    push(c,X,Z,HR,1.6,60)}
-  UFX.run(DS-TF-2,(t,dt)=>{const T=TF+2+t,X=g.position.x,Z=g.position.z,f=Math.min(1,t*3,(DS-T)*2);
+  UFX.run(DS-HS,(t,dt)=>{const T=HS+t,X=g.position.x,Z=g.position.z,f=Math.min(1,t*3,(DS-T)*2);
    ring.position.set(X,.8,Z);ring.scale.setScalar(HR*(.92+Math.sin(t*9)*.04));ring.material.opacity=.45*f;
    if((lt+=dt)>.07){lt=0;for(let i=0;i<K(6);i++){const a=rnd()*PI*2,r=25+rnd()*(HR-20),s=new V3(X+Math.cos(a)*1.5,2.5+rnd()*3,Z+Math.sin(a)*1.5);
      hbolt(s,new V3(X+Math.cos(a)*r,.5,Z+Math.sin(a)*r),i&1?0xff1030:0xff3a50,.7,.16,{gr:1,n:12,br:3,j:3.5});                                      // по земле от героя
