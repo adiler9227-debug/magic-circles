@@ -230,7 +230,7 @@ const GLP_SND=mkSnd('gleipnir.mp3',1);
 function gleip(){const{c,o,p,F,v}=cx(),x=CL(p.x+F.x*22),z=CL(p.z+F.z*22),H=new T3.Group(),DS=12.6,HR=85;heavy(CS());
  // прилёт метеоритом: 0…TS — вспышка-звезда высоко в небе впереди, TS…TF — молот летит под углом в огненной оболочке, TF — удар.
  // Раскол (2.8 с) и воля из героя (HS = 2.95 с) — в прежние моменты дорожки.
- const TS=.72,TF=1.75,HS=2.95,RX=F.z,RZ=-F.x,SX=x+F.x*278+RX*75,SY=165,SZ=z+F.z*278+RZ*75,EY=4.5;   // издалека (в 5 раз дальше первой версии): ~360 ед. за 1 с
+ const TS=.72,TF=1.75,HS=2.95,RX=F.z,RZ=-F.x,SX=x+F.x*290+RX*70,SY=95,SZ=z+F.z*290+RZ*70,EY=4.5;   // издалека (в 5 раз дальше первой версии): ~360 ед. за 1 с
  const DV=new V3(x-SX,EY-SY,z-SZ),FL=DV.length(),DN=DV.clone().normalize(),UPV=new V3(0,1,0),QA=new T3.Quaternion().setFromUnitVectors(UPV,DN.clone().negate());
  if(vis(o))GLP_SND(Math.max(.25,v));
  // камера своего героя: на время прилёта чуть отъезжает и смотрит выше, чтобы было видно звезду и полёт; потом плавно возвращается (без тряски)
