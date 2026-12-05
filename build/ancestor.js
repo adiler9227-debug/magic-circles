@@ -230,7 +230,7 @@ const GLP_SND=mkSnd('gleipnir.mp3',1);
 function gleip(){const{c,o,p,F,v}=cx(),x=CL(p.x+F.x*22),z=CL(p.z+F.z*22),H=new T3.Group(),DS=12.6,HR=85;heavy(CS());
  // прилёт метеоритом: 0…TS — вспышка-звезда высоко в небе впереди, TS…TF — молот летит под углом в огненной оболочке, TF — удар.
  // Раскол (2.8 с) и воля из героя (HS = 2.95 с) — в прежние моменты дорожки.
- const TS=.42,TF=.95,HS=2.95,RX=F.z,RZ=-F.x,SX=x+F.x*50+RX*16,SY=52,SZ=z+F.z*50+RZ*16,EY=4.5;
+ const TS=.72,TF=1.75,HS=2.95,RX=F.z,RZ=-F.x,SX=x+F.x*278+RX*75,SY=165,SZ=z+F.z*278+RZ*75,EY=4.5;   // издалека (в 5 раз дальше первой версии): ~360 ед. за 1 с
  const DV=new V3(x-SX,EY-SY,z-SZ),FL=DV.length(),DN=DV.clone().normalize(),UPV=new V3(0,1,0),QA=new T3.Quaternion().setFromUnitVectors(UPV,DN.clone().negate());
  if(vis(o))GLP_SND(Math.max(.25,v));
  // камера своего героя: на время прилёта чуть отъезжает и смотрит выше, чтобы было видно звезду и полёт; потом плавно возвращается (без тряски)
@@ -249,16 +249,17 @@ function gleip(){const{c,o,p,F,v}=cx(),x=CL(p.x+F.x*22),z=CL(p.z+F.z*22),H=new T
  const TG=new T3.Group();TG.add(tr,tr2,tr3);
  const aim=new T3.Mesh(RNG,gm(0xff3020,.0));aim.rotation.x=-PI/2;aim.position.set(x,.3,z);S.add(aim);
  FX3.seal(x,.15,z,24,0xff2040,TF+1.2,0,3);
- // вспышка звезды в небе
- {FX3.star(SX,SY,SZ,0xffffff,60,TS+.2);FX3.star(SX,SY,SZ,0xffffff,30,TS+.1);FX3.star(SX,SY,SZ,0xff3040,110,TS+.45);lite(SX,SY,SZ,0xff8060,6);if(o===ME)flash(.25);
-  const fl=new T3.Mesh(RNG,gm(0xffffff,.9));fl.position.set(SX,SY,SZ);fxo(fl,TS+.2,k=>{fl.lookAt(C.position);fl.scale.setScalar(4+k*60);fl.material.opacity=.9*(1-k)});
+ // звезда в небе мигает: раз, два — и на третьей вспышке молот срывается на огромной скорости
+ const blink=(m,life)=>{FX3.star(SX,SY,SZ,0xffffff,60*m,life);FX3.star(SX,SY,SZ,0xffffff,30*m,life*.6);FX3.star(SX,SY,SZ,0xff3040,110*m,life*1.6);lite(SX,SY,SZ,0xff8060,6*m);if(o===ME)flash(.12+.13*m);
+  const fl=new T3.Mesh(RNG,gm(0xffffff,.9));fl.position.set(SX,SY,SZ);fxo(fl,life,k=>{fl.lookAt(C.position);fl.scale.setScalar((4+k*60)*m);fl.material.opacity=.9*(1-k)});
   for(let n=0;n<4;n++){const ray=new T3.Mesh(shg(new T3.PlaneGeometry(1,1)),gm(n&1?0xff4060:0xffffff,.8));ray.position.set(SX,SY,SZ);
-   fxo(ray,TS+.1,k=>{ray.lookAt(C.position);ray.rotateZ(n*PI/4+k*.6);const s=Math.sin(Math.min(1,k*1.6)*PI);ray.scale.set(160*s,2.4*s+.3,1);ray.material.opacity=.8*s})}}
+   fxo(ray,life,k=>{ray.lookAt(C.position);ray.rotateZ(n*PI/4+k*.6);const q=Math.sin(Math.min(1,k*1.6)*PI);ray.scale.set(160*m*q,(2.4*q+.3)*m,1);ray.material.opacity=.8*q})}};
+ blink(.7,.28);later(.36,()=>blink(.85,.28));later(TS,()=>blink(1.3,.45));
  let hit=0,bt=0,shat=0,et=0,mt=0,rgc=0;const P0=new V3(),VEL=DN.clone();
  S.add(TG);TG.visible=false;
  fxo(H,HS,(k,dt,t)=>{
   if(t<TS){H.visible=false;aim.material.opacity=.5*t/TS;aim.scale.setScalar(6+20*t/TS);return}
-  if(t<TF){H.visible=true;TG.visible=true;const s=(t-TS)/(TF-TS),e=Math.pow(s,1.7);              // разгон
+  if(t<TF){H.visible=true;TG.visible=true;const s=(t-TS)/(TF-TS),e=Math.pow(s,1.25);             // срывается сразу быстро и ещё разгоняется
    P0.set(SX+DV.x*e,SY+DV.y*e,SZ+DV.z*e);H.position.copy(P0);
    H.quaternion.copy(QA);H.rotateY(t*5);                                                          // боёк вперёд, молот проворачивается вокруг оси
    const fl=1+Math.sin(t*60)*.08;bow.scale.set(9*fl,(14+10*s)*fl,9*fl);bow2.scale.set(12*fl,(20+18*s),12*fl);bow.material.opacity=.14+.22*s;bow2.material.opacity=.08+.14*s;
