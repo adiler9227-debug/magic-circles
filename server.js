@@ -6,7 +6,8 @@ const FILES={'/':['index.html','text/html; charset=utf-8'],'/index.html':['index
 const zlib=require('zlib'),CACHE={};
 function getFile(name,cb){const fp=path.join(__dirname,name);fs.stat(fp,(e,st)=>{if(e)return cb(e);const c=CACHE[name];if(c&&c.m===st.mtimeMs&&c.s===st.size)return cb(null,c);
  fs.readFile(fp,(e2,d)=>{if(e2)return cb(e2);zlib.gzip(d,{level:9},(e3,gz)=>{CACHE[name]={m:st.mtimeMs,s:st.size,d,gz:e3?null:gz,etag:'"'+st.size.toString(36)+'-'+Math.floor(st.mtimeMs).toString(36)+'"'};cb(null,CACHE[name])})})})}
-const server=http.createServer((q,r)=>{const f=FILES[(q.url||'/').split('?')[0]];if(!f){r.writeHead(404);return r.end('not found')}
+const server=http.createServer((q,r)=>{const u=(q.url||'/').split('?')[0];let f=FILES[u];if(!f&&/^\/snd\/[a-z0-9_]+\.mp3$/i.test(u))f=[u.slice(1),'audio/mpeg'];   /* звуки: snd/имя.mp3 */
+ if(!f){r.writeHead(404);return r.end('not found')}
  getFile(f[0],(e,c)=>{if(e){r.writeHead(500);return r.end(f[0]+' not found')}
   if(q.headers['if-none-match']===c.etag){r.writeHead(304,{ETag:c.etag,'Cache-Control':'no-cache'});return r.end()}
   const gz=c.gz&&/\bgzip\b/.test(q.headers['accept-encoding']||''),body=gz?c.gz:c.d,h={'Content-Type':f[1],'Cache-Control':'no-cache',ETag:c.etag,'Content-Length':body.length,Vary:'Accept-Encoding'};if(gz)h['Content-Encoding']='gzip';

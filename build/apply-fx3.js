@@ -4,6 +4,15 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),cp=require('child_process');
 const root=path.join(__dirname,'..'),fp=path.join(root,'index.html');
 let h=cp.execSync('git show 66b07f4:index.html',{cwd:root,maxBuffer:64*1024*1024}).toString('utf8');
+// --- 0. звуки: 24 mp3 из base64 вынесены в snd/*.mp3 (страница легче на ~3.7 МБ). Качаются сразу после загрузки, декодируются при первом старте (AC)
+{const i0=h.indexOf('const B64='),i1=h.indexOf('function sndInit(){'),i2=h.indexOf('}}}',i1)+3;
+ if(i0<0||i1<0||i2<3||h.indexOf('const B64=',i0+1)>=0)throw new Error('якорь звуков B64 не найден');
+ const K=[...h.slice(i0,i1).matchAll(/([a-zA-Z0-9_]+)\s*[:=]\s*'[A-Za-z0-9+\/=]{100,}'/g)].map(m=>m[1]);
+ if(K.length!==24)throw new Error('звуков B64: '+K.length);
+ h=h.slice(0,i0)+"const SND={},SNDK="+JSON.stringify(K)+",SNDB={};\n"+
+  "function sndDec(k){const b=SNDB[k];if(!b||!AC||SND[k])return;delete SNDB[k];AC.decodeAudioData(b,d=>{SND[k]=d},()=>{})}\n"+
+  "SNDK.forEach(k=>fetch('snd/'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b){SNDB[k]=b;if(window._si)sndDec(k)}}).catch(()=>{}));\n"+
+  "function sndInit(){if(!AC)return;SNDK.forEach(sndDec)}"+h.slice(i2)}
 const rd=n=>fs.readFileSync(path.join(__dirname,n),'utf8').trim().replace(/\r\n/g,'\n');
 const R=(a,b,name)=>{const n=h.split(a).length-1;if(n!==1)throw new Error('якорь «'+(name||a.slice(0,50))+'» найден '+n+' раз');h=h.replace(a,()=>b)};
 
