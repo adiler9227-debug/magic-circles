@@ -3,7 +3,7 @@
 // проверка Antigravity: requestPointerLock() в новых браузерах возвращает Promise — гасим WrongDocumentError; узкий экран — HUD под кнопками
 try{OMNI.fill()}catch(e){}   // подписи Ультимейта — после того, как все модули переименовали умения
 {const rp=Element.prototype.requestPointerLock;if(rp)Element.prototype.requestPointerLock=function(...a){try{const r=rp.apply(this,a);if(r&&r.catch)r.catch(()=>{});return r}catch(e){}};
- const st=document.createElement('style');st.textContent='@media(max-width:520px){#hud{top:calc(54px + env(safe-area-inset-top,0px));max-width:calc(100vw - 24px)}}';document.head.appendChild(st)}
+ const st=document.createElement('style');st.textContent='@media(max-width:520px){#hud{top:calc(54px + env(safe-area-inset-top,0px));max-width:calc(100vw - 24px)}#bb{top:66px!important;left:10vw!important;width:80vw!important}#co{font-size:12px!important}}';document.head.appendChild(st)}
 const FX3=(()=>{const T=THREE,lv=()=>GFX.tier,lo=()=>GFX.tier<2;
  const NZ='float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}\n';
  const noSh=m=>{m.userData.noShadow=true;m.frustumCulled=false;return m};

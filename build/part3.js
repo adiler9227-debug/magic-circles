@@ -195,7 +195,7 @@ function bossDash(x,z,a){
  const q=CP().position;
  if(ME.dead<=0&&segD3(q.x,q.z,x,z,nx,nz)<4.5){
   const side=((q.x-x)*sz-(q.z-z)*sx)>=0?1:-1;
-  if(domeCov(ME))triggerBlock(ME);pHurt(ME,32,undefined,q.x-sz*side,q.z+sx*side);
+  if(domeCov(ME))triggerBlock(ME);pHurt(ME,32,undefined,x,z);   // источник — старт рывка: Стена перед боссом засчитывает блок
   if(!domeCov(ME)&&!(ME.wall>0&&wallBlocks(ME,x,z))){ME.kx=sz*side*45;ME.kz=-sx*side*45}
  }
  if(CO&&hpv[BI]<=BHP*.5)for(let k=0;k<6;k++){const an=a+k/6*PI2;shootOrb(nx+Math.sin(an)*3,nz+Math.cos(an)*3,Math.sin(an)*20,Math.cos(an)*20,16,true)}
