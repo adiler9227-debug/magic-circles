@@ -46,7 +46,8 @@ function wrapAll(){if(wrapped)return;wrapped=1;
 // ---------- каст слота: ульта героя-источника в уменьшенном масштабе, либо обычные стена/купол ----------
 function cast(i){const c=CTX;if(!c||!c.o)return;const s=SL[i];if(!s)return;const o=c.o,[cl,k]=s,fn=CLS[cl]&&CLS[cl].sp[k];if(typeof fn!=='function')return;
  const ult=i<6,k0=o.cl,c0=cls,mine=o===ME;
- if(ult){wrapAll();const p=o.g.position,G=new T3.Group();G.position.set(p.x*(1-SC),0,p.z*(1-SC));G.scale.setScalar(SC);G.userData.t0=performance.now();_add(G);GS.push(G);
+ if(ult){const tn=performance.now()/1000;if((o.omB||0)>tn)return;o.omB=tn+Math.min(8,CLS[cl].dur[k]||4);   // ульты не накладываются: камера/заморозка одной не перебивают другую
+  wrapAll();const p=o.g.position,G=new T3.Group();G.position.set(p.x*(1-SC),0,p.z*(1-SC));G.scale.setScalar(SC);G.userData.t0=performance.now();_add(G);GS.push(G);
   c.os={s:SC,px:p.x,pz:p.z,G};c.om=new Set();                     // по героям: 26% от текущего HP, один раз за ульту
   try{o.wcI=Math.max(o.wcI||0,performance.now()/1000+UD[cl])}catch(e){}}        // неуязвимость, как у ульты героя
  o.cl=cl;if(mine)cls=cl;                                                          // умения читают класс кастера
@@ -68,4 +69,4 @@ function model(){const o=typeof makeOmni==='function'?makeOmni():makeSaint(),T=T
  o.u=function(t,mv){u0.apply(o,arguments);orbs.rotation.y=t*1.6;ms.forEach((m,i)=>{const a=i/6*Math.PI*2;m.position.set(Math.cos(a)*2.3,Math.sin(t*2+i)*.35,Math.sin(a)*2.3);m.scale.setScalar(1+Math.sin(t*4+i)*.15)});
   if(!done&&!o.omni){let sk=null;g.traverse(m=>{if(m.isSkinnedMesh)sk=m});if(sk){done=1;g.traverse(m=>{if(m.isSkinnedMesh&&m.material){m.material=m.material.clone();m.material.color.setRGB(.82,.72,1.08);if(m.material.emissive)m.material.emissive.setHex(0x160628)}})}}};
  return o}
-return{cast,apply,onClass,model}})();
+return{cast,apply,onClass,model,fill}})();

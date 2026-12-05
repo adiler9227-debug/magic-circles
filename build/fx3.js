@@ -1,5 +1,9 @@
 // ===== FX3-BEGIN: графика v4 — красивые ударные волны, столбы света, искры-звёзды, вспышки попаданий, руны под героями, ёлки, горы, цвет =====
 // Тайминги умений и звук не тронуты: меняются только общие «кирпичики» (shock, pillar, kill, castFX) и окружение.
+// проверка Antigravity: requestPointerLock() в новых браузерах возвращает Promise — гасим WrongDocumentError; узкий экран — HUD под кнопками
+try{OMNI.fill()}catch(e){}   // подписи Ультимейта — после того, как все модули переименовали умения
+{const rp=Element.prototype.requestPointerLock;if(rp)Element.prototype.requestPointerLock=function(...a){try{const r=rp.apply(this,a);if(r&&r.catch)r.catch(()=>{});return r}catch(e){}};
+ const st=document.createElement('style');st.textContent='@media(max-width:520px){#hud{top:calc(54px + env(safe-area-inset-top,0px));max-width:calc(100vw - 24px)}}';document.head.appendChild(st)}
 const FX3=(()=>{const T=THREE,lv=()=>GFX.tier,lo=()=>GFX.tier<2;
  const NZ='float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}\n';
  const noSh=m=>{m.userData.noShadow=true;m.frustumCulled=false;return m};
@@ -198,7 +202,7 @@ void main(){float a=atan(vD.z,vD.x),y=vD.y/9.;float h1=.05+.26*pow(rg(a,3.,1.7),
  try{const real=BLK.CAM,dummy=Object.assign({},real),other=()=>!!(CTX&&CTX.o&&CTX.o!==ME);
   Object.defineProperty(BLK,'CAM',{configurable:true,get(){return other()?dummy:real},set(v){}});
   const _f=BLK.setFrz;BLK.setFrz=function(s){if(other())return;return _f.apply(this,arguments)}}catch(e){console.error('fx3 ultcam',e)}
- const UD=[6.5,8,19.8,16,13.5,4.2,0];
+ const UD=window.UD=[6.5,8,19.8,16,13.5,4.2,0];   // глобально: нужен Ультимейту (omni.js)
 
  // ---------- модуль VFX (разломы пространства): один на всю игру, без тряски камеры, текстуры разломов готовятся заранее ----------
  let VX=null,lastRift=-9;try{if(typeof VFX!=='undefined'){VX=new VFX(S,C);VX.shake=()=>{};try{if(window.VFX_SKINS)VX.loadSkins(window.VFX_SKINS)}catch(e){}

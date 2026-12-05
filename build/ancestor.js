@@ -17,7 +17,7 @@ function fxo(o,life,fn,d){let t=-(d||0);o.visible=false;S.add(o);
   ()=>{S.remove(o);o.traverse(m=>{if(m.material){if(m.material.map&&m.material.map.userData&&m.material.map.userData.own)m.material.map.dispose();m.material.dispose()}if(m.geometry&&!m.geometry.userData.sh)m.geometry.dispose()})})}
 const later=(d,fn)=>{let t=0;fx.push(dt=>{t+=dt;if(t<d)return true;try{fn()}catch(e){console.error('anc',e)}return false})};
 // ---------- урон (позже момента каста — с сохранённым CTX кастера) ----------
-const withC=(c,fn)=>{if(!c)return;const s=CTX;CTX={o:c.o,dmg:c.dmg,u:c.u,bs:c.bs,hit:new Set()};try{fn()}finally{CTX=s}};
+const withC=(c,fn)=>{if(!c)return;const s=CTX;CTX={o:c.o,dmg:c.dmg,u:c.u,bs:c.bs,om:c.om,os:c.os,hit:new Set()};try{fn()}finally{CTX=s}};
 function area(c,x,z,r,mul,op){if(!c)return;const d=c.dmg*mul;
  forE((i,qx,qz)=>{if(Math.hypot(qx-x,qz-z)<r+(isB(i)?5:0)){eH(i,d);if(op&&op.st)stn(i,op.st);if(op&&op.up&&!isB(i))eUp(i,x,z,op.up)}});
  withC(c,()=>plT(q=>Math.hypot(q.x-x,q.z-z)<r,mul,x,z))}
@@ -227,6 +227,10 @@ function hakiWave(X,Z,R,H,life){const G=new T3.Group(),gl=new T3.Mesh(WALL,gm(0x
  fxo(G,life,k=>{const r=2+R*(1-Math.pow(1-k,2)),h=H*(1-k)*Math.min(1,k*6);G.scale.set(r,Math.max(.01,h),r);gl.material.opacity=.7*(1-k);cr.material.opacity=.85*(1-k);
   for(let n=0;n<K(14);n++){const a=rnd()*PI*2;emit(X+Math.cos(a)*r,1+rnd()*h,Z+Math.sin(a)*r,Math.cos(a)*30,6+rnd()*14,Math.sin(a)*30,.6,n%3?0xff1030:0x1a0004,1.6,-20)}})}
 const GLP_SND=mkSnd('gleipnir.mp3',1);
+// общие геометрии молота (создаются один раз, не освобождаются)
+const GHD=shg(new T3.BoxGeometry(10,7,14)),GHL=shg(new T3.CylinderGeometry(.9,1.1,18,10)),GGW=shg(new T3.BoxGeometry(11,8,15)),
+ GEG=(()=>{const b=new T3.BoxGeometry(10.2,7.2,14.2),e=shg(new T3.EdgesGeometry(b));b.dispose();return e})(),
+ GCONE=shg(new T3.ConeGeometry(1,1,28,1,true).translate(0,-.5,0)),GPL=shg(new T3.PlaneGeometry(1,1)),GTR=shg(new T3.CylinderGeometry(1,.15,1,16,1,true).translate(0,.5,0));
 function gleip(){const{c,o,p,F,v}=cx(),x=CL(p.x+F.x*22),z=CL(p.z+F.z*22),H=new T3.Group(),DS=12.6,HR=85;heavy(CS());
  // прилёт метеоритом: 0…TS — вспышка-звезда высоко в небе впереди, TS…TF — молот летит под углом в огненной оболочке, TF — удар.
  // Раскол (2.8 с) и воля из героя (HS = 2.95 с) — в прежние моменты дорожки.
@@ -236,23 +240,23 @@ function gleip(){const{c,o,p,F,v}=cx(),x=CL(p.x+F.x*22),z=CL(p.z+F.z*22),H=new T
  // камера своего героя: на время прилёта чуть отъезжает и смотрит выше, чтобы было видно звезду и полёт; потом плавно возвращается (без тряски)
  if(o===ME){const p0=pitch;let ct=0;pitch=.1;try{BLK.CAM.z=5.6;BLK.CAM.y=24}catch(e){}fogK();                 // сразу далеко — звезду и полёт видно с первого кадра
   fx.push(dt=>{ct+=dt;if(ct<TF+.9){pitch=.1;camTo(5.6,24,dt*6);fogK();return true}
-  if(ct<HS+.4){pitch+=(p0-pitch)*Math.min(1,dt*3);camTo(1,0,dt*1.6);fogK();return true}pitch=p0;camReset();fogK(1);return false})}
- const hm=sm(0x1c0608,1,0x2a0004),hd=new T3.Mesh(shg(new T3.BoxGeometry(10,7,14)),hm),hl=new T3.Mesh(shg(new T3.CylinderGeometry(.9,1.1,18,10)),sm(0x141010,1));hl.position.y=12.5;
- const eg=new T3.LineSegments(new T3.EdgesGeometry(new T3.BoxGeometry(10.2,7.2,14.2)),new T3.LineBasicMaterial({color:0xff1030,transparent:true,blending:AB,depthWrite:false}));
- const gw=new T3.Mesh(shg(new T3.BoxGeometry(11,8,15)),gm(0xff0022,.1));H.add(hd,hl,eg,gw);
+  if(ct<HS+.4){pitch+=(p0-pitch)*Math.min(1,dt*3);camTo(1,0,dt*1.6);fogK();return true}return false},()=>{pitch=p0;camReset();fogK(1)})}   // сброс камеры и при смерти героя
+ const hm=sm(0x1c0608,1,0x2a0004),hd=new T3.Mesh(GHD,hm),hl=new T3.Mesh(GHL,sm(0x141010,1));hl.position.y=12.5;
+ const eg=new T3.LineSegments(GEG,new T3.LineBasicMaterial({color:0xff1030,transparent:true,blending:AB,depthWrite:false}));
+ const gw=new T3.Mesh(GGW,gm(0xff0022,.1));H.add(hd,hl,eg,gw);
  // оболочка сжатого воздуха: раскалённый конус-«нос» перед бойком, плазменное свечение и длинный хвост
- const CONE=new T3.ConeGeometry(1,1,28,1,true).translate(0,-.5,0);      // вершина вверх (0), раструб вниз (-1)
+const CONE=GCONE;      // вершина вверх (0), раструб вниз (-1)
  const bow=new T3.Mesh(CONE,gm(0xffd090,.55)),bow2=new T3.Mesh(CONE,gm(0xff4010,.4)),pl=new T3.Mesh(SPH,gm(0xff6a20,.35)),core=new T3.Mesh(SPH,gm(0xfff2d0,.5));
  bow.rotation.x=bow2.rotation.x=PI;bow.position.y=bow2.position.y=-9;bow.scale.set(9,16,9);bow2.scale.set(12,24,12);    // носом по ходу полёта (вниз по оси молота)
  pl.scale.set(6,4.5,8);core.scale.set(5.6,4,7.6);H.add(bow,bow2,pl,core);   // pl/core — лишь жар у бойка, молот виден целиком
- const TRG=new T3.CylinderGeometry(1,.15,1,16,1,true).translate(0,.5,0),tr=new T3.Mesh(TRG,gm(0xff5a18,.5)),tr2=new T3.Mesh(TRG,gm(0xfff0c0,.55)),tr3=new T3.Mesh(TRG,dk(0x1a0c08,.45));
+ const TRG=GTR,tr=new T3.Mesh(TRG,gm(0xff5a18,.5)),tr2=new T3.Mesh(TRG,gm(0xfff0c0,.55)),tr3=new T3.Mesh(TRG,dk(0x1a0c08,.45));
  const TG=new T3.Group();TG.add(tr,tr2,tr3);
  const aim=new T3.Mesh(RNG,gm(0xff3020,.0));aim.rotation.x=-PI/2;aim.position.set(x,.3,z);S.add(aim);
  FX3.seal(x,.15,z,24,0xff2040,TF+1.2,0,3);
  // звезда в небе мигает: раз, два — и на третьей вспышке молот срывается на огромной скорости
  const blink=(m,life)=>{FX3.star(SX,SY,SZ,0xffffff,60*m,life);FX3.star(SX,SY,SZ,0xffffff,30*m,life*.6);FX3.star(SX,SY,SZ,0xff3040,110*m,life*1.6);lite(SX,SY,SZ,0xff8060,6*m);if(o===ME)flash(.12+.13*m);
   const fl=new T3.Mesh(RNG,gm(0xffffff,.9));fl.position.set(SX,SY,SZ);fxo(fl,life,k=>{fl.lookAt(C.position);fl.scale.setScalar((4+k*60)*m);fl.material.opacity=.9*(1-k)});
-  for(let n=0;n<4;n++){const ray=new T3.Mesh(shg(new T3.PlaneGeometry(1,1)),gm(n&1?0xff4060:0xffffff,.8));ray.position.set(SX,SY,SZ);
+  for(let n=0;n<4;n++){const ray=new T3.Mesh(GPL,gm(n&1?0xff4060:0xffffff,.8));ray.position.set(SX,SY,SZ);
    fxo(ray,life,k=>{ray.lookAt(C.position);ray.rotateZ(n*PI/4+k*.6);const q=Math.sin(Math.min(1,k*1.6)*PI);ray.scale.set(160*m*q,(2.4*q+.3)*m,1);ray.material.opacity=.8*q})}};
  blink(.7,.28);later(.36,()=>blink(.85,.28));later(TS,()=>blink(1.3,.45));
  let hit=0,bt=0,shat=0,et=0,mt=0,rgc=0;const P0=new V3(),VEL=DN.clone();
@@ -286,7 +290,7 @@ function gleip(){const{c,o,p,F,v}=cx(),x=CL(p.x+F.x*22),z=CL(p.z+F.z*22),H=new T
     hbolt(new V3(x+Math.cos(a)*4,.6,z+Math.sin(a)*4),new V3(x+Math.cos(a)*r,.5,z+Math.sin(a)*r),0xff1030,.95,.2,{gr:1,n:14,br:5,j:4});
     if(i<5)hbolt(new V3(x+(rnd()-.5)*10,8+rnd()*8,z+(rnd()-.5)*10),new V3(x+Math.cos(a)*r*.7,6+rnd()*30,z+Math.sin(a)*r*.7),0xff2040,.75,.18,{n:11,br:3,j:4});
     if(i<2){const sx=x+Math.cos(a)*r*.8,sz=z+Math.sin(a)*r*.8;hbolt(new V3(sx+(rnd()-.5)*20,70,sz+(rnd()-.5)*20),new V3(sx,.5,sz),0xff3050,1.2,.22,{n:14,br:4,j:5});FX3.star(sx,1,sz,0xff1030,10,.2)}}}});
- later(HS+.1,()=>{S.remove(TG);S.remove(aim);TRG.dispose();[tr,tr2,tr3,aim].forEach(m=>m.material.dispose())});
+ {let ct=0;fx.push(dt=>(ct+=dt)<HS+.1,()=>{S.remove(TG);S.remove(aim);[tr,tr2,tr3,aim].forEach(m=>m.material.dispose())})}   // уборка — и при смерти героя
  function shatter(){FX3.star(x,8,z,0xffffff,30,.3);FX3.star(x,8,z,0xff1030,55,.5);flash(.3);sBoomB(.9*v);
   UFX.burst(x,z,40,40,30,1.2,2.4,0x2a0408);for(let n=0;n<40;n++){const a=rnd()*PI*2,e=rnd()*PI*.5,sp=30+rnd()*40;emit(x,6+rnd()*6,z,Math.cos(a)*Math.cos(e)*sp,Math.sin(e)*sp,Math.sin(a)*Math.cos(e)*sp,.6,n&1?0xff1030:0x1a0004,1.8,-20)}
   const hx=o.g.position.x,hz=o.g.position.z,dx=hx-x,dz=hz-z,L=Math.hypot(dx,dz)||1,an=Math.atan2(dx,dz),fis=UFX.cracks((x+hx)/2,(z+hz)/2,0,0xff1030,{line:1,L:L+8,w:10,ang:an-Math.PI/2,dark:0x0a0002});
