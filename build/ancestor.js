@@ -59,7 +59,8 @@ function ribP(pts,w,used){const n=Math.min(pts.length,RIB_MAX),g=getRib(),A=g.at
  const a=pts[0],e=pts[n-1];g.boundingSphere.center.set((a.x+e.x)/2,(a.y+e.y)/2,(a.z+e.z)/2);g.boundingSphere.radius=a.distanceTo(e)/2+w*4+20;used.push(g);return g}
 function zig(a,b,n,j,gr){const p=[];for(let i=0;i<=n;i++){const u=i/n,q=a.clone().lerp(b,u);if(i&&i<n){q.x+=(rnd()-.5)*j*2;q.y+=(rnd()-.5)*j*(gr?.3:2);q.z+=(rnd()-.5)*j*2;if(gr)q.y=Math.max(.3,q.y)}p.push(q)}return p}
 function hbolt(a,b,glow,w,life,o){o=o||{};const pts=zig(a,b,o.n||10,o.j||Math.max(.8,a.distanceTo(b)*.09),o.gr),G=new T3.Group();
- const used=[],cm=dk(o.core==null?0x0a0000:o.core,.95),gl=gm(glow,.75),c1=new T3.Mesh(ribP(pts,w,used),cm),g1=new T3.Mesh(ribP(pts,w*3.2,used),gl);if((window.FXK||1)<.8)o.br=0;   // при просадке FPS — без веточекc1.renderOrder=6;g1.renderOrder=5;G.add(g1,c1);
+ const used=[],cm=dk(o.core==null?0x0a0000:o.core,.95),gl=gm(glow,.75),c1=new T3.Mesh(ribP(pts,w,used),cm),g1=new T3.Mesh(ribP(pts,w*3.2,used),gl);
+ c1.renderOrder=6;g1.renderOrder=5;G.add(g1,c1);
  if(o.br)for(let k=0;k<o.br;k++){const i=1+Math.floor(rnd()*(pts.length-2)),s=pts[i],e=s.clone().add(new V3((rnd()-.5)*o.br*3,(rnd()-.5)*(o.gr?0:6),(rnd()-.5)*o.br*3));if(o.gr)e.y=.4;
   const bp=zig(s,e,5,.8,o.gr);G.add(new T3.Mesh(ribP(bp,w*.5,used),gl),new T3.Mesh(ribP(bp,w*.2,used),cm))}
  fxo(G,life,k=>{const f=(1-k)*(rnd()<.25?.4:1);cm.opacity=.95*f;gl.opacity=.75*f},0,()=>{for(const g of used)RIB_P.push(g)})}

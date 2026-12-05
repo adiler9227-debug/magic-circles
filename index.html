@@ -1854,7 +1854,8 @@ function ribP(pts,w,used){const n=Math.min(pts.length,RIB_MAX),g=getRib(),A=g.at
  const a=pts[0],e=pts[n-1];g.boundingSphere.center.set((a.x+e.x)/2,(a.y+e.y)/2,(a.z+e.z)/2);g.boundingSphere.radius=a.distanceTo(e)/2+w*4+20;used.push(g);return g}
 function zig(a,b,n,j,gr){const p=[];for(let i=0;i<=n;i++){const u=i/n,q=a.clone().lerp(b,u);if(i&&i<n){q.x+=(rnd()-.5)*j*2;q.y+=(rnd()-.5)*j*(gr?.3:2);q.z+=(rnd()-.5)*j*2;if(gr)q.y=Math.max(.3,q.y)}p.push(q)}return p}
 function hbolt(a,b,glow,w,life,o){o=o||{};const pts=zig(a,b,o.n||10,o.j||Math.max(.8,a.distanceTo(b)*.09),o.gr),G=new T3.Group();
- const used=[],cm=dk(o.core==null?0x0a0000:o.core,.95),gl=gm(glow,.75),c1=new T3.Mesh(ribP(pts,w,used),cm),g1=new T3.Mesh(ribP(pts,w*3.2,used),gl);if((window.FXK||1)<.8)o.br=0;   // при просадке FPS — без веточекc1.renderOrder=6;g1.renderOrder=5;G.add(g1,c1);
+ const used=[],cm=dk(o.core==null?0x0a0000:o.core,.95),gl=gm(glow,.75),c1=new T3.Mesh(ribP(pts,w,used),cm),g1=new T3.Mesh(ribP(pts,w*3.2,used),gl);
+ c1.renderOrder=6;g1.renderOrder=5;G.add(g1,c1);
  if(o.br)for(let k=0;k<o.br;k++){const i=1+Math.floor(rnd()*(pts.length-2)),s=pts[i],e=s.clone().add(new V3((rnd()-.5)*o.br*3,(rnd()-.5)*(o.gr?0:6),(rnd()-.5)*o.br*3));if(o.gr)e.y=.4;
   const bp=zig(s,e,5,.8,o.gr);G.add(new T3.Mesh(ribP(bp,w*.5,used),gl),new T3.Mesh(ribP(bp,w*.2,used),cm))}
  fxo(G,life,k=>{const f=(1-k)*(rnd()<.25?.4:1);cm.opacity=.95*f;gl.opacity=.75*f},0,()=>{for(const g of used)RIB_P.push(g)})}
@@ -2612,7 +2613,7 @@ const ICE={iceServers:[]},$=id=>document.getElementById(id),nst=t=>{const e=$('n
 // ===== КООП: босс (один на всех, ведёт игрок с наименьшим номером), раунд 3 мин =====
 let CO=null,PVP=0;const COOPM=()=>mode==='duel'&&!PVP,BI=NE-1,BHP=3000,mkD=(id,css)=>{let e=$(id);if(!e){e=document.createElement('div');e.id=id;e.style.cssText=css;document.body.appendChild(e)}return e};
 const auth=()=>!RP.some(d=>d.nid!=null&&d.nid<net.slot);
-function coopInit(){CO=PVP?null:{bk:0,bwOn:0,t:0,bossOn:0,end:0,bt:0,bw:0,bc:1,ba:0,bx:0,bz:0,ns:0,res:{},sec:-1};al[BI]=0;mkD('co','position:fixed;top:6px;left:50%;transform:translateX(-50%);color:#fff;font:700 22px sans-serif;z-index:9;text-shadow:0 0 6px #000;pointer-events:none').style.display='block';mkD('bb','position:fixed;top:38px;left:20vw;width:60vw;height:14px;background:#0008;border:2px solid #fff;z-index:9;display:none;pointer-events:none').innerHTML='<div id="bbi" style="height:100%;width:100%;background:#d11"></div>';$('bb').style.display='none';mkD('res','position:fixed;inset:0;background:#000b;color:#fff;font:18px sans-serif;z-index:20;display:none;text-align:center;padding-top:12vh').style.display='none'}
+function coopInit(){CO=PVP?null:{bk:0,bwOn:0,t:0,bossOn:0,end:0,bt:0,bw:0,bc:1,ba:0,bx:0,bz:0,ns:0,res:{},sec:-1};al[BI]=0;mkD('co','position:fixed;top:6px;left:50%;transform:translateX(-50%);color:#fff;font:700 22px sans-serif;z-index:9;text-shadow:0 0 6px #000;pointer-events:none').style.display='block';mkD('bb','position:fixed;top:44px;left:26vw;width:48vw;height:14px;background:#0008;border:2px solid #fff;z-index:9;display:none;pointer-events:none').innerHTML='<div id="bbi" style="height:100%;width:100%;background:#d11"></div>';$('bb').style.display='none';mkD('res','position:fixed;inset:0;background:#000b;color:#fff;font:18px sans-serif;z-index:20;display:none;text-align:center;padding-top:12vh').style.display='none'}
 function coopHide(){['co','bb','res','net'].forEach(i=>{const e=$(i);if(e)e.style.display='none'});if(CO)CO.end=1}
 function bossSpawn(x,z,h){CO.bossOn=1;ex[BI]=CO.bx=x;ez[BI]=CO.bz=z;hpv[BI]=h;im[BI]=0;al[BI]=1;fl_[BI]=0;EM.setColorAt(BI,new THREE.Color(0xcc1010));EM.instanceColor.needsUpdate=true;$('bb').style.display='block';$('bbi').style.width=Math.max(0,h/BHP*100)+'%';shock(x,z,0xff2020,30,1.2)}
 function bossGone(){al[BI]=0;D.position.set(0,-9,0);D.scale.setScalar(0);D.updateMatrix();EM.setMatrixAt(BI,D.matrix);for(let k=0;k<150;k++)emit(ex[BI],3,ez[BI],(rnd()-.5)*30,rnd()*20,(rnd()-.5)*30,1.3,k&1?0xff3040:0xffd060,2.4,-10)}
@@ -2895,13 +2896,13 @@ void main(){vec2 uv=vUv;float ca=0.;
    _v.set(w.x,.3,w.z).project(C);if(_v.z>1||Math.abs(_v.x)>1.6||Math.abs(_v.y)>1.6)continue;_w.set(w.x+r,.3,w.z).project(C);
    const a=W/Math.max(1,H),sr=Math.hypot((_w.x-_v.x)*.5*a,(_w.y-_v.y)*.5);U.set(_v.x*.5+.5,_v.y*.5+.5,Math.min(sr,1.2),.014*Math.pow(1-k,1.6)*Math.min(1,w.Rr/18))}}
  function fps(f){if(lock||cool>0)return false;
-  if(f<40&&tier>0){if(++lowN>=2){set(tier-1);cool=4;lowN=0;hiN=0;return true}}else lowN=0;
+  const MOB=matchMedia("(pointer:coarse)").matches;if((f<40&&tier>(MOB?0:1))||(f<22&&tier>0)){if(++lowN>=(MOB||tier>1?2:5)){set(tier-1);cool=4;lowN=0;hiN=0;return true}}else lowN=0;
   if(f>56&&tier<maxT&&ups<3){if(++hiN>=12){set(tier+1);ups++;cool=6;hiN=0;return true}}else if(f<=56)hiN=0;return false}
  set(tier,lock);castScan();
  return{set:(t)=>{lock=true;set(t,true)},tick,fps,get tier(){return tier},name:()=>NAMES[tier],sun,sky}})();
 
 // ===== UFX: реалистичные слои для ульт (трещины, обломки, дым, лучи, сферы, круги) — поверх существующих таймингов под звук =====
-const UFX=(()=>{const T=THREE,TU=HZ.T,lo=()=>(typeof GFX!=='undefined'&&GFX.tier===0)||isTouch,K=n=>Math.round(n*(lo()?.5:1)*(window.FXK||1));
+const UFX=(()=>{const T=THREE,TU=HZ.T,lo=()=>(typeof GFX!=='undefined'&&GFX.tier===0)||isTouch,K=n=>Math.round(n*(lo()?.5:1));
  const V='varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
  const NZ=`float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -3700,7 +3701,7 @@ function kamBoom(x,z){shock(x,z,0xff4518,9,.45);try{FX3.gflash(x,z,10,0xff4010,.
  const p=CP().position,d=Math.hypot(p.x-x,p.z-z)||1;
  if(ME.dead<=0&&d<8){if(domeCov(ME))triggerBlock(ME);pHurt(ME,14,undefined,x,z);if(!domeCov(ME)&&!(ME.wall>0&&wallBlocks(ME,x,z))){ME.kx=(p.x-x)/d*28;ME.kz=(p.z-z)/d*28}}}
 // пакеты Части 3 от хоста/игроков
-function onNet(m){if(mode!=='duel'||!CO||CO.end)return;
+function onNet(m){if(mode!=='duel'||(CO&&CO.end))return;   // в PvP CO нет
  if(m.k==='kam')kamBoom(+m.x||0,+m.z||0);
  else if(m.k==='shot')shootOrb(+m.x||0,+m.z||0,+m.vx||0,+m.vz||0,10,false);
  else if(m.k==='kb'){const i=m.i|0;if(i>=0&&i<NE-1&&al[i])ekam[i]=.85}

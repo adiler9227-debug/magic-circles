@@ -163,7 +163,9 @@ R('if(!rn&&CTX){CTX.bd=CTX.bd||0;const cap=CTX.dmg*15-CTX.bd;if(cap<=0)return;d=
 // --- 8. ЧАСТЬ 3: оптимизация теней, мобильный HUD, перки, роли крипов, безопасный pointerLock ---
 R('max-width:calc(100vw - 230px)','max-width:calc(100vw - 268px);font-size:10.5px','p3: мобильный HUD');
 R('sun.shadow.mapSize.set(2048,2048);','sun.shadow.mapSize.set(1024,1024);','p3: тени 1024');
-R('K=n=>Math.round(n*(lo()?.5:1))','K=n=>Math.round(n*(lo()?.5:1)*(window.FXK||1))','p3: адаптивный FXK');
+// урезание эффектов по FXK убрано (по проверке Antigravity: скиллы тускнели); на ПК авто-качество не падает в «Эконом» (там нет свечения), только при <22 FPS 5 с
+R('if(f<40&&tier>0){if(++lowN>=2){','const MOB=matchMedia("(pointer:coarse)").matches;if((f<40&&tier>(MOB?0:1))||(f<22&&tier>0)){if(++lowN>=(MOB||tier>1?2:5)){','p3: авто-качество на ПК');
+R("mkD('bb','position:fixed;top:38px;left:20vw;width:60vw;","mkD('bb','position:fixed;top:44px;left:26vw;width:48vw;","p3: полоска босса не задевает HUD");
 R('const dmgOf=q=>BASE_DMG+DMG_PER_LVL*q.lvl,cdk=q=>Math.max(.3,1-CD_PER_LVL*q.lvl);',
   'const dmgOf=q=>(BASE_DMG+DMG_PER_LVL*q.lvl)*(q.pkDmg||1),cdk=q=>Math.max(.3,(1-CD_PER_LVL*q.lvl)*(q.pkCD||1));','p3: перки урон/откат');
 R('((ME.buff||0)>performance.now()/1000?1.4:1)*dt','((ME.buff||0)>performance.now()/1000?1.4:1)*(ME.pkSpd||1)*dt','p3: перк скорость');

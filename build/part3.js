@@ -335,7 +335,7 @@ function kamBoom(x,z){shock(x,z,0xff4518,9,.45);try{FX3.gflash(x,z,10,0xff4010,.
  const p=CP().position,d=Math.hypot(p.x-x,p.z-z)||1;
  if(ME.dead<=0&&d<8){if(domeCov(ME))triggerBlock(ME);pHurt(ME,14,undefined,x,z);if(!domeCov(ME)&&!(ME.wall>0&&wallBlocks(ME,x,z))){ME.kx=(p.x-x)/d*28;ME.kz=(p.z-z)/d*28}}}
 // пакеты Части 3 от хоста/игроков
-function onNet(m){if(mode!=='duel'||!CO||CO.end)return;
+function onNet(m){if(mode!=='duel'||(CO&&CO.end))return;   // в PvP CO нет
  if(m.k==='kam')kamBoom(+m.x||0,+m.z||0);
  else if(m.k==='shot')shootOrb(+m.x||0,+m.z||0,+m.vx||0,+m.vz||0,10,false);
  else if(m.k==='kb'){const i=m.i|0;if(i>=0&&i<NE-1&&al[i])ekam[i]=.85}
