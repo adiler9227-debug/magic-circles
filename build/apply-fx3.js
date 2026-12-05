@@ -152,12 +152,31 @@ R("o.cl===0?1.75:1","o.cl===0?1.75:o.cl===6?.45:1","ультимейт: урон
 // R("E — купол<br>Золотые","E — купол<br>🌈 Ультимейт: 1–6 — ульты всех героев (меньше, откат 29 с, по героям −26% текущего HP), Q/E — стена/купол<br>Золотые","ультимейт: справка");
 
 // --- 6я. БОСС: урон по правилу владельца (26.11.2026) — один раз за каст: ульта −30% от полного HP, обычная способность −15% от остатка ---
-R('CTX={o,hit:new Set(),','CTX={o,u:(o.cl===6?i<6:i===ULTS[o.cl||0]),bs:{},hit:new Set(),','босс: флаг ульты в CTX');
+R('CTX={o,hit:new Set(),','CTX={o,u:(o.cl===6?i<6:i===ULTS[o.cl||0]),si:i,bs:{},hit:new Set(),','босс: флаг ульты и номер умения в CTX');
 R('if(!rn&&CTX){CTX.bd=CTX.bd||0;const cap=CTX.dmg*15-CTX.bd;if(cap<=0)return;d=Math.min(d,CTX.dmg*5,cap);CTX.bd+=d}',
-  'if(!rn&&CTX){const bs=CTX.bs||(CTX.bs={});if(bs.b)return;bs.b=1;d=CTX.u?BHP*.3:Math.max(1,hpv[BI]*.15)}','босс: 30% / 15%');
+  // босс (по проверке Antigravity): ульта −9% от полного HP, умение −2.5%, одно попадание за каст; то же умение того же игрока — не чаще раза в 1.5 с; урон без CTX (таймеры) — не больше 2.5%
+  'if(!rn&&CTX){const bs=CTX.bs||(CTX.bs={});if(bs.b)return;const tn=performance.now()/1000,bk=(CTX.o&&CTX.o.nid!=null?CTX.o.nid:"m")+":"+CTX.si,BT=window.BHT||(window.BHT={});if(tn-(BT[bk]||0)<1.5)return;BT[bk]=tn;bs.b=1;d=CTX.u?BHP*.09:BHP*.025}else if(!rn){const tn=performance.now()/1000,BT=window.BHT||(window.BHT={});if(tn-(BT.nc||0)<.5)return;BT.nc=tn;d=Math.min(d,BHP*.025)}','босс: 9% / 2.5% + защита 1.5 с');
 
 // --- 7. модуль эффектов ---
-{const re=/\r?\nloop\(\);\s*<\/script>\s*<\/body>\s*<\/html>/g,n=(h.match(re)||[]).length;if(n!==1)throw new Error('якорь loop() найден '+n+' раз');h=h.replace(re,m=>'\n'+rd('fx3.js')+'\n'+m)}
+{const re=/\r?\nloop\(\);\s*<\/script>\s*<\/body>\s*<\/html>/g,n=(h.match(re)||[]).length;if(n!==1)throw new Error('якорь loop() найден '+n+' раз');h=h.replace(re,m=>'\n'+rd('fx3.js')+'\n'+rd('part3.js')+'\n'+m)}
+
+// --- 8. ЧАСТЬ 3: оптимизация теней, мобильный HUD, перки, роли крипов, безопасный pointerLock ---
+R('max-width:calc(100vw - 230px)','max-width:calc(100vw - 268px);font-size:10.5px','p3: мобильный HUD');
+R('sun.shadow.mapSize.set(2048,2048);','sun.shadow.mapSize.set(1024,1024);','p3: тени 1024');
+R('K=n=>Math.round(n*(lo()?.5:1))','K=n=>Math.round(n*(lo()?.5:1)*(window.FXK||1))','p3: адаптивный FXK');
+R('const dmgOf=q=>BASE_DMG+DMG_PER_LVL*q.lvl,cdk=q=>Math.max(.3,1-CD_PER_LVL*q.lvl);',
+  'const dmgOf=q=>(BASE_DMG+DMG_PER_LVL*q.lvl)*(q.pkDmg||1),cdk=q=>Math.max(.3,(1-CD_PER_LVL*q.lvl)*(q.pkCD||1));','p3: перки урон/откат');
+R('((ME.buff||0)>performance.now()/1000?1.4:1)*dt','((ME.buff||0)>performance.now()/1000?1.4:1)*(ME.pkSpd||1)*dt','p3: перк скорость');
+// эффекты без кастера (системные тики, кубики-обломки) помечаются keep — их не чистим при смене режима
+R('const _push=fx.push.bind(fx);fx.push=(fn,end)=>{const c=CTX;_push({fn:','const _push=fx.push.bind(fx);fx.push=(fn,end,keep)=>{const c=CTX;_push({keep:keep||!c,fn:','p3: fx keep');
+R("else if(m.t==='S'){if(CO&&!CO.end)bossStrike(m.x,m.z,m.a)}","else if(m.t==='P3'){PART3.onNet(m)}else if(m.t==='S'){if(CO&&!CO.end)bossStrike(m.x,m.z,m.a)}",'p3: сетевые пакеты');
+R('im[i]=i%16==0?1:0;EM.setColorAt(i,im[i]?EC2:EC1);EM.instanceColor.needsUpdate=true;al[i]=1;','im[i]=i%16==0?1:0;EM.setColorAt(i,im[i]?EC2:EC1);EM.instanceColor.needsUpdate=true;al[i]=1;PART3.tagMob(i);','p3: роли крипов на клиенте');
+R('if(bd>3){ex[i]+=bx/bd*4*csp*dt;ez[i]+=bz/bd*4*csp*dt}',
+  'if(!PART3.eStep(i,dt,bd,bx,bz,csp,now)){if(bd>3){ex[i]+=bx/bd*4*csp*dt;ez[i]+=bz/bd*4*csp*dt}}','p3: роли крипов');
+{const a='D.scale.setScalar(im[i]?1.6:1);D.updateMatrix();EM.setMatrixAt(i,D.matrix)',b='D.scale.setScalar(PART3.eScale(i));D.updateMatrix();EM.setMatrixAt(i,D.matrix)';
+ if(h.split(a).length-1!==2)throw new Error('якорь «p3: масштаб крипов» не совпал');h=h.split(a).join(b)}
+{const a='try{R.domElement.requestPointerLock()}catch(e){}',b='try{const _pl=R.domElement.requestPointerLock();if(_pl&&_pl.catch)_pl.catch(()=>{})}catch(e){}';
+ if(!h.includes(a))throw new Error('якорь pointerLock не найден');h=h.split(a).join(b)}
 
 // проверка синтаксиса главного скрипта
 const s0=h.lastIndexOf('<script>'),s1=h.lastIndexOf('</script>');new vm.Script(h.slice(s0+8,s1),{filename:'index.html#main'});

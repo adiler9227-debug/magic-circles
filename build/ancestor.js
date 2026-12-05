@@ -12,12 +12,12 @@ const SPH=shg(new T3.SphereGeometry(1,20,14)),RNG=shg(new T3.RingGeometry(.82,1,
  HEMI=shg(new T3.SphereGeometry(1,40,18,0,PI*2,0,PI/2)),CRES=shg(new T3.RingGeometry(.86,1,24,1,0,PI*.75));
 const K=n=>UFX.K(n),now=()=>performance.now()/1000;
 // эффект-объект: живёт life сек, после — убирается и чистится (общие геометрии не трогаем)
-function fxo(o,life,fn,d){let t=-(d||0);o.visible=false;S.add(o);
+function fxo(o,life,fn,d,end){let t=-(d||0);o.visible=false;S.add(o);
  fx.push(dt=>{t+=dt;if(t<0)return true;o.visible=true;const k=t/life;if(k>=1)return false;fn(k,dt,t);return true},
-  ()=>{S.remove(o);o.traverse(m=>{if(m.material){if(m.material.map&&m.material.map.userData&&m.material.map.userData.own)m.material.map.dispose();m.material.dispose()}if(m.geometry&&!m.geometry.userData.sh)m.geometry.dispose()})})}
+  ()=>{S.remove(o);o.traverse(m=>{if(m.material){if(m.material.map&&m.material.map.userData&&m.material.map.userData.own)m.material.map.dispose();m.material.dispose()}if(m.geometry&&!m.geometry.userData.sh)m.geometry.dispose()});if(end)end()})}
 const later=(d,fn)=>{let t=0;fx.push(dt=>{t+=dt;if(t<d)return true;try{fn()}catch(e){console.error('anc',e)}return false})};
 // ---------- урон (позже момента каста — с сохранённым CTX кастера) ----------
-const withC=(c,fn)=>{if(!c)return;const s=CTX;CTX={o:c.o,dmg:c.dmg,u:c.u,bs:c.bs,om:c.om,os:c.os,hit:new Set()};try{fn()}finally{CTX=s}};
+const withC=(c,fn)=>{if(!c)return;const s=CTX;CTX={o:c.o,dmg:c.dmg,u:c.u,si:c.si,bs:c.bs,om:c.om,os:c.os,hit:new Set()};try{fn()}finally{CTX=s}};
 function area(c,x,z,r,mul,op){if(!c)return;const d=c.dmg*mul;
  forE((i,qx,qz)=>{if(Math.hypot(qx-x,qz-z)<r+(isB(i)?5:0)){eH(i,d);if(op&&op.st)stn(i,op.st);if(op&&op.up&&!isB(i))eUp(i,x,z,op.up)}});
  withC(c,()=>plT(q=>Math.hypot(q.x-x,q.z-z)<r,mul,x,z))}
@@ -45,12 +45,24 @@ function ribG(pts,w){const n=pts.length,pos=new Float32Array(n*12),idx=[],up=new
   pos.set([p.x+s.x*ww,p.y+s.y*ww,p.z+s.z*ww,p.x-s.x*ww,p.y-s.y*ww,p.z-s.z*ww,p.x+u.x*ww,p.y+u.y*ww,p.z+u.z*ww,p.x-u.x*ww,p.y-u.y*ww,p.z-u.z*ww],b);
   if(i<n-1){const a=i*4,c=a+4;idx.push(a,a+1,c+1,a,c+1,c, a+2,a+3,c+3,a+2,c+3,c+2)}}
  const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(pos,3));g.setIndex(idx);return g}
+// пул лент для молний: буферы фиксированного размера переиспользуются, рисуется только нужная часть
+const RIB_MAX=24,RIB_P=[];
+function getRib(){if(RIB_P.length)return RIB_P.pop();const g=shg(new T3.BufferGeometry());g.setAttribute('position',new T3.BufferAttribute(new Float32Array(RIB_MAX*12),3));
+ const idx=[];for(let i=0;i<RIB_MAX-1;i++){const a=i*4,c=a+4;idx.push(a,a+1,c+1,a,c+1,c,a+2,a+3,c+3,a+2,c+3,c+2)}g.setIndex(idx);g.boundingSphere=new T3.Sphere();return g}
+const _rd=new V3(),_rs=new V3(),_ru=new V3(),_rup=new V3(0,1,0);
+function ribP(pts,w,used){const n=Math.min(pts.length,RIB_MAX),g=getRib(),A=g.attributes.position.array;
+ for(let i=0;i<n;i++){_rd.subVectors(pts[Math.min(n-1,i+1)],pts[Math.max(0,i-1)]).normalize();_rs.crossVectors(_rd,_rup);if(_rs.lengthSq()<1e-4)_rs.set(1,0,0);_rs.normalize();_ru.crossVectors(_rd,_rs).normalize();
+  const ww=w*(i===0||i===n-1?.3:1),p=pts[i],b=i*12,s=_rs,u=_ru;
+  A[b]=p.x+s.x*ww;A[b+1]=p.y+s.y*ww;A[b+2]=p.z+s.z*ww;A[b+3]=p.x-s.x*ww;A[b+4]=p.y-s.y*ww;A[b+5]=p.z-s.z*ww;
+  A[b+6]=p.x+u.x*ww;A[b+7]=p.y+u.y*ww;A[b+8]=p.z+u.z*ww;A[b+9]=p.x-u.x*ww;A[b+10]=p.y-u.y*ww;A[b+11]=p.z-u.z*ww}
+ g.attributes.position.needsUpdate=true;g.setDrawRange(0,Math.max(0,(n-1)*12));
+ const a=pts[0],e=pts[n-1];g.boundingSphere.center.set((a.x+e.x)/2,(a.y+e.y)/2,(a.z+e.z)/2);g.boundingSphere.radius=a.distanceTo(e)/2+w*4+20;used.push(g);return g}
 function zig(a,b,n,j,gr){const p=[];for(let i=0;i<=n;i++){const u=i/n,q=a.clone().lerp(b,u);if(i&&i<n){q.x+=(rnd()-.5)*j*2;q.y+=(rnd()-.5)*j*(gr?.3:2);q.z+=(rnd()-.5)*j*2;if(gr)q.y=Math.max(.3,q.y)}p.push(q)}return p}
 function hbolt(a,b,glow,w,life,o){o=o||{};const pts=zig(a,b,o.n||10,o.j||Math.max(.8,a.distanceTo(b)*.09),o.gr),G=new T3.Group();
- const cm=dk(o.core==null?0x0a0000:o.core,.95),gl=gm(glow,.75),c1=new T3.Mesh(ribG(pts,w),cm),g1=new T3.Mesh(ribG(pts,w*3.2),gl);c1.renderOrder=6;g1.renderOrder=5;G.add(g1,c1);
+ const used=[],cm=dk(o.core==null?0x0a0000:o.core,.95),gl=gm(glow,.75),c1=new T3.Mesh(ribP(pts,w,used),cm),g1=new T3.Mesh(ribP(pts,w*3.2,used),gl);if((window.FXK||1)<.8)o.br=0;   // при просадке FPS — без веточекc1.renderOrder=6;g1.renderOrder=5;G.add(g1,c1);
  if(o.br)for(let k=0;k<o.br;k++){const i=1+Math.floor(rnd()*(pts.length-2)),s=pts[i],e=s.clone().add(new V3((rnd()-.5)*o.br*3,(rnd()-.5)*(o.gr?0:6),(rnd()-.5)*o.br*3));if(o.gr)e.y=.4;
-  const bp=zig(s,e,5,.8,o.gr);G.add(new T3.Mesh(ribG(bp,w*.5),gl),new T3.Mesh(ribG(bp,w*.2),cm))}
- fxo(G,life,k=>{const f=(1-k)*(rnd()<.25?.4:1);cm.opacity=.95*f;gl.opacity=.75*f})}
+  const bp=zig(s,e,5,.8,o.gr);G.add(new T3.Mesh(ribP(bp,w*.5,used),gl),new T3.Mesh(ribP(bp,w*.2,used),cm))}
+ fxo(G,life,k=>{const f=(1-k)*(rnd()<.25?.4:1);cm.opacity=.95*f;gl.opacity=.75*f},0,()=>{for(const g of used)RIB_P.push(g)})}
 // ---------- надпись техники (как «I AM ATOMIC») ----------
 let capE=null,capT=0;
 function caption(txt,col){if(!capE){capE=document.createElement('div');capE.style.cssText='position:fixed;left:0;right:0;top:30%;text-align:center;font:900 clamp(34px,9vw,96px) "Yu Gothic","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Meiryo",system-ui,sans-serif;letter-spacing:.1em;pointer-events:none;z-index:30;opacity:0;transition:opacity .25s,transform 1.4s ease-out;transform:scale(.8)';document.body.appendChild(capE)}
