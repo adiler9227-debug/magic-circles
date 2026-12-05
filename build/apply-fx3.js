@@ -189,6 +189,13 @@ R('if(bd>3){ex[i]+=bx/bd*4*csp*dt;ez[i]+=bz/bd*4*csp*dt}',
 {const a='try{R.domElement.requestPointerLock()}catch(e){}',b='try{const _pl=R.domElement.requestPointerLock();if(_pl&&_pl.catch)_pl.catch(()=>{})}catch(e){}';
  if(!h.includes(a))throw new Error('якорь pointerLock не найден');h=h.split(a).join(b)}
 
+// босс: атаки чередуются — круговой удар / рывок по красной полосе (CO.bat: 0/1); тип выбирает хост на замахе и шлёт в пакетах B и S
+R("else if(CO.bc<=0)CO.bw=.9}","else if(CO.bc<=0){CO.bw=.9;CO.bat=(CO.bn=(CO.bn||0)+1)%2===0?1:0}}","p3: тип атаки босса");
+R("netSend({t:'S',x:ex[i],z:ez[i],a:CO.ba})","netSend({t:'S',x:ex[i],z:ez[i],a:CO.ba,k:CO.bat|0})","p3: тип атаки в пакете S");
+R("w:CO.bw>0?1:0,a:CO.ba})","w:CO.bw>0?1:0,a:CO.ba,k:CO.bat|0})","p3: тип атаки в пакете B");
+R("CO.t=m.tm;CO.bx=m.x;","CO.t=m.tm;CO.bat=m.k|0;CO.bx=m.x;","p3: тип атаки у клиента (B)");
+R("if(CO&&!CO.end)bossStrike(m.x,m.z,m.a)","if(CO&&!CO.end){CO.bat=m.k|0;bossStrike(m.x,m.z,m.a)}","p3: тип атаки у клиента (S)");
+
 // проверка синтаксиса главного скрипта
 const s0=h.lastIndexOf('<script>'),s1=h.lastIndexOf('</script>');new vm.Script(h.slice(s0+8,s1),{filename:'index.html#main'});
 fs.writeFileSync(fp,h);console.log('OK: собрано, размер index.html',(h.length/1e6).toFixed(2),'МБ');

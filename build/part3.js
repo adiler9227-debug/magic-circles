@@ -3,6 +3,7 @@ const PART3=(()=>{
 const T=THREE,PI=Math.PI,PI2=PI*2,AB=T.AdditiveBlending;
 const CL=v=>Math.max(-292,Math.min(292,v));
 const D3=new T.Object3D(),C3=new T.Color(),V3=T.Vector3;
+const DASH=28;   // длина рывка босса по красной полосе
 
 // ---------- 1. КРИПЫ: улучшенная геометрия + фикс шейдера ходьбы + 3 роли ----------
 // pt: 0 — тело/броня, 1/2 — левая/правая нога, 3/4 — левая/правая рука, 5 — голова/рога
@@ -133,12 +134,15 @@ const BOSS=(()=>{
  const teleFillM=new T.MeshBasicMaterial({color:0xff1020,transparent:true,opacity:0,blending:AB,depthWrite:false,side:2});
  const teleFill=new T.Mesh(new T.CircleGeometry(1,36),teleFillM);teleFill.rotation.x=-PI/2;teleFill.position.y=.2;teleFill.visible=false;teleFill.userData.noShadow=true;S.add(teleFill);
 
+ // Телеграф рывка: красная полоса 5×28 вперёд от босса (заполняется к удару)
+ const dashG=new T.Group(),dashL=new T.Mesh(new T.PlaneGeometry(5,1).rotateX(-PI/2).translate(0,0,.5),teleM),dashF=new T.Mesh(new T.PlaneGeometry(4.2,1).rotateX(-PI/2).translate(0,0,.5),teleFillM);
+ dashL.scale.z=DASH;dashL.position.y=.22;dashF.position.y=.2;dashL.userData.noShadow=dashF.userData.noShadow=true;dashG.add(dashL,dashF);dashG.visible=false;S.add(dashG);
  g.visible=false;S.add(g);
  let p2Announced=0;
  return{g,tele,teleFill,upd(dt,now){
   const show=al[BI]&&((CO&&CO.bossOn&&!CO.end)||mode==='test');
   g.visible=!!show;
-  if(!show){tele.visible=teleFill.visible=false;return}
+  if(!show){tele.visible=teleFill.visible=dashG.visible=false;return}
   const p2=CO&&CO.bossOn&&hpv[BI]<=BHP*.5;
   if(p2&&!p2Announced){p2Announced=1;FX3.star(ex[BI],6,ez[BI],0xffaa20,40,.8);shock(ex[BI],ez[BI],0xff3020,35,1)}
   if(!CO||!CO.bossOn)p2Announced=0;
@@ -149,11 +153,12 @@ const BOSS=(()=>{
   if(CO&&CO.bw>0){
    const k=1-Math.min(1,CO.bw/.9);
    lift=1.8*k;lean=-.35*k;aRot=-2.4*k;
-   tele.visible=teleFill.visible=true;
+   const dash=CO.bat===1;tele.visible=teleFill.visible=!dash;dashG.visible=dash;
+   if(dash){dashG.position.set(ex[BI],0,ez[BI]);dashG.rotation.y=ba;teleM.opacity=.55+.35*Math.sin(now*16);dashF.scale.z=Math.max(.5,DASH*k);teleFillM.opacity=.22+.18*k}
    tele.position.set(ex[BI],.22,ez[BI]);tele.scale.setScalar(10);teleM.opacity=.55+.35*Math.sin(now*16);
    teleFill.position.set(ex[BI],.2,ez[BI]);teleFill.scale.setScalar(Math.max(.5,10*k));teleFillM.opacity=.22+.18*k;
   }else{
-   tele.visible=teleFill.visible=false;
+   tele.visible=teleFill.visible=dashG.visible=false;
    if(CO&&CO.bk>0){const k=1-CO.bk/.4;lean=.75*Math.sin(Math.min(1,k*1.8)*PI*.5);aRot=1.3*lean}
    else if(CO&&CO.bossOn){walk=Math.sin(now*(p2?8.5:6));lift=Math.abs(walk)*.3}
   }
@@ -161,7 +166,7 @@ const BOSS=(()=>{
   lL.rotation.x=walk*.55;lR.rotation.x=-walk*.55;
   if(CO&&CO.bw>0){aL.rotation.x=aR.rotation.x=aRot;aL.rotation.z=.25;aR.rotation.z=-.25}
   else{aL.rotation.x=aRot-walk*.45;aR.rotation.x=aRot+walk*.45;aL.rotation.z=.15;aR.rotation.z=-.15}
- },reset(){p2Announced=0;g.visible=false;tele.visible=teleFill.visible=false}}})();
+ },reset(){p2Announced=0;g.visible=false;tele.visible=teleFill.visible=dashG.visible=false}}})();
 
 const _bossTick=bossTick,_bossStrike=bossStrike,_bossSpawn=bossSpawn,_bossGone=bossGone;
 bossSpawn=function(x,z,h){BOSS.reset();_bossSpawn(x,z,h)};
@@ -179,7 +184,25 @@ bossTick=function(dt){
  D3.position.set(0,-20,0);D3.scale.setScalar(0);D3.updateMatrix();EM.setMatrixAt(BI,D3.matrix);
  BOSS.upd(dt,now);
 };
+// отрезок → расстояние (для полосы рывка)
+const segD3=(px,pz,ax,az,bx,bz)=>{const vx=bx-ax,vz=bz-az,t=Math.max(0,Math.min(1,((px-ax)*vx+(pz-az)*vz)/(vx*vx+vz*vz||1)));return Math.hypot(px-ax-vx*t,pz-az-vz*t)};
+function bossDash(x,z,a){
+ const sx=Math.sin(a),sz=Math.cos(a),nx=CL(x+sx*(DASH-2)),nz=CL(z+sz*(DASH-2));if(CO)CO.bk=.4;
+ // хост/соло двигает босса за 0.25 с (клиенты получат позицию пакетом B)
+ if(auth()){let t=0;fx.push(dt=>{t+=dt;const k=Math.min(1,t/.25);ex[BI]=x+(nx-x)*k;ez[BI]=z+(nz-z)*k;if(CO){CO.bx=ex[BI];CO.bz=ez[BI]}return k<1})}
+ try{const cr=UFX.cracks((x+nx)/2,(z+nz)/2,0,0xff2020,{line:1,L:DASH+4,w:6,ang:a-PI/2,dark:0x140306});UFX.run(2,t=>cr.set(Math.min(1,t*6),Math.max(.3,1.4-t*.5),t<1.4?1:Math.max(0,1-(t-1.4)/.6)),()=>cr.kill())}catch(e){}
+ for(let k=0;k<=6;k++){const u=k/6,px=x+(nx-x)*u,pz=z+(nz-z)*u;later3(u*.22,()=>{try{FX3.gflash(px,pz,7,0xff3020,.45);UFX.burst(px,pz,5,10,8,.4,1,0x3a1014)}catch(e){};shock(px,pz,0xff4020,7,.35)})}
+ const q=CP().position;
+ if(ME.dead<=0&&segD3(q.x,q.z,x,z,nx,nz)<4.5){
+  const side=((q.x-x)*sz-(q.z-z)*sx)>=0?1:-1;
+  if(domeCov(ME))triggerBlock(ME);pHurt(ME,32,undefined,q.x-sz*side,q.z+sx*side);
+  if(!domeCov(ME)&&!(ME.wall>0&&wallBlocks(ME,x,z))){ME.kx=sz*side*45;ME.kz=-sx*side*45}
+ }
+ if(CO&&hpv[BI]<=BHP*.5)for(let k=0;k<6;k++){const an=a+k/6*PI2;shootOrb(nx+Math.sin(an)*3,nz+Math.cos(an)*3,Math.sin(an)*20,Math.cos(an)*20,16,true)}
+}
+const later3=(d,fn)=>{let t=0;fx.push(dt=>{t+=dt;if(t<d)return true;try{fn()}catch(e){}return false})};
 bossStrike=function(x,z,a){
+ if(CO&&CO.bat===1)return bossDash(x,z,a);
  if(CO)CO.bk=.4;
  shock(x+Math.sin(a)*5,z+Math.cos(a)*5,0xff2020,12,.55);shock(x,z,0xffa030,16,.75);
  try{FX3.gflash(x,z,14,0xff2020,.7);UFX.burst(x,z,12,18,14,.5,1.2,0x3a1014)}catch(e){}
